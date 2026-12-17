@@ -13,7 +13,7 @@ const initialForm = {
   requirements: "",
   message: "",
 };
-const contactEmail = import.meta.env.VITE_CONTACT_EMAIL || "hello@opennestdigital.com";
+const contactEmail = import.meta.env.VITE_CONTACT_EMAIL || "contact.opennestdigital@gmail.com";
 
 export default function ContactForm() {
   const [form, setForm] = useState(initialForm);

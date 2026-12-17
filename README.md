@@ -57,7 +57,7 @@ Create a `.env.local` file in the project root if you want to configure EmailJS 
 | `VITE_EMAILJS_SERVICE_ID` | For form delivery | EmailJS service identifier |
 | `VITE_EMAILJS_TEMPLATE_ID` | For form delivery | EmailJS template identifier |
 | `VITE_EMAILJS_PUBLIC_KEY` | For form delivery | EmailJS public browser key |
-| `VITE_CONTACT_EMAIL` | Optional | Email address shown for direct contact and form fallback; defaults to `hello@opennestdigital.com` |
+| `VITE_CONTACT_EMAIL` | Optional | Email address shown for direct contact and form fallback; defaults to `contact.opennestdigital@gmail.com` |
 | `VITE_GA_MEASUREMENT_ID` | Optional | Enables Google Analytics when set |
 | `VITE_CLARITY_PROJECT_ID` | Optional | Enables Microsoft Clarity when set |
 
@@ -151,8 +151,7 @@ The production files are written to `dist/`. There is currently no automated tes
 ### Before launch
 
 - `opennest.in` is the current canonical domain in `index.html`, `public/sitemap.xml`, and `public/robots.txt`. If using another domain, update the canonical URL, Open Graph URL/image, Organization schema URL/logo, and sitemap/robots references.
-- Replace the example LinkedIn and GitHub profile links in `src/App.jsx` with the company's official profile URLs.
-- Confirm the contact email in `VITE_CONTACT_EMAIL` and in the Organization schema in `index.html`.
+- Confirm the contact email in `VITE_CONTACT_EMAIL` and in the Organization schema in `index.html`; the official email, phone/WhatsApp number, and LinkedIn, Facebook, and Instagram profiles are configured there and in the site footer.
 - Configure a privacy notice and any required consent before enabling Google Analytics or Microsoft Clarity. Adding the corresponding IDs loads the vendor scripts; a consent-management flow is not included.
 - Add approved client testimonials, case studies, and portfolio videos before presenting them as client work or measured outcomes.
 

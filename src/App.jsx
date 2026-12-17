@@ -4,17 +4,28 @@ import {
   ArrowDown,
   ArrowRight,
   ArrowUpRight,
+  Atom,
+  BarChart3,
+  BrainCircuit,
   Check,
   ChevronDown,
   CirclePlay,
   Code2,
+  Coffee,
   Compass,
+  Container,
+  Cloud,
+  Database,
   Layers3,
+  Mail,
   Menu,
   MoveUpRight,
   Orbit,
+  PhoneCall,
   Play,
+  Server,
   Send,
+  Smartphone,
   ShieldCheck,
   Sparkles,
   X,
@@ -32,7 +43,22 @@ const navLinks = [
   { label: "About", href: "#about" },
 ];
 const filters = ["All", "AI Solutions", "Web Applications", "Mobile Applications", "ERP Platforms", "Business Intelligence", "Automation Systems"];
-const contactEmail = import.meta.env.VITE_CONTACT_EMAIL || "hello@opennestdigital.com";
+const contactEmail = import.meta.env.VITE_CONTACT_EMAIL || "contact.opennestdigital@gmail.com";
+const technologyIcons = {
+  React: Atom,
+  Flutter: Smartphone,
+  "Node.js": Server,
+  Java: Coffee,
+  Python: Code2,
+  "Power BI": BarChart3,
+  Azure: Cloud,
+  AWS: Cloud,
+  Docker: Container,
+  "SQL Server": Database,
+  PostgreSQL: Database,
+  "OpenAI APIs": Sparkles,
+  "Machine learning": BrainCircuit,
+};
 const reveal = {
   hidden: { opacity: 0, y: 22 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
@@ -45,6 +71,22 @@ function Brand() {
       <span className="brand-name">OpenNest<span>DIGITAL SOLUTIONS</span></span>
     </a>
   );
+}
+
+function LinkedInIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45ZM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0h.01Z" /></svg>;
+}
+
+function FacebookIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8.2h2.76l.41-3.2H13.5V7.56c0-.93.26-1.56 1.59-1.56h1.7V3.14c-.3-.04-1.34-.14-2.55-.14-2.53 0-4.26 1.54-4.26 4.37V9.6H7.12v3.2h2.86V21h3.52Z" /></svg>;
+}
+
+function InstagramIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><circle cx="17.5" cy="6.8" r="1.2" fill="currentColor" /></svg>;
+}
+
+function WhatsAppIcon() {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.52 3.48A11.82 11.82 0 0 0 12.1 0C5.55 0 .22 5.33.22 11.88c0 2.1.55 4.14 1.59 5.95L.13 24l6.34-1.66a11.9 11.9 0 0 0 5.63 1.43h.01c6.55 0 11.88-5.33 11.89-11.88a11.82 11.82 0 0 0-3.48-8.41ZM12.1 21.75h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.85 9.85 0 0 1-1.51-5.24c0-5.45 4.44-9.88 9.89-9.88 2.65 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.89 9.88Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.65.08-.3-.15-1.25-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.18-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.91-2.21-.24-.58-.49-.5-.67-.51l-.57-.01c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.47 1.06 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.48.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.34Z" /></svg>;
 }
 
 function App() {
@@ -145,7 +187,7 @@ function App() {
             <div className="service-grid">
               {services.map(({ icon: Icon, title, text, number }, index) => (
                 <motion.a className="service-card" href="#contact" key={title} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={{ ...reveal, visible: { ...reveal.visible, transition: { ...reveal.visible.transition, delay: index * 0.045 } } }}>
-                  <div className="service-top"><span className="service-icon"><Icon size={20} strokeWidth={1.7} /></span><span className="service-number">{number}</span></div>
+                  <div className="service-top"><span className="service-icon" aria-hidden="true"><Icon size={23} strokeWidth={1.8} /></span><span className="service-number" aria-hidden="true">{number}</span></div>
                   <h3>{title}</h3><p>{text}</p>
                   <span className="card-arrow"><ArrowUpRight size={16} /></span>
                 </motion.a>
@@ -194,7 +236,10 @@ function App() {
                 })}
               </AnimatePresence>
             </motion.div>
-            <div className="portfolio-note"><Sparkles size={17} /><p>These are illustrative product concepts, not client case studies. We don’t publish unverified client outcomes—let’s talk about the results your business needs.</p></div>
+            <div className="portfolio-note">
+              <span className="portfolio-note-icon" aria-hidden="true"><Sparkles size={20} /></span>
+              <p><strong>Illustrative project concepts</strong> These are product demos, not client case studies. We don’t publish unverified outcomes—let’s talk about the results your business needs.</p>
+            </div>
           </div>
         </section>
 
@@ -205,20 +250,23 @@ function App() {
               <a className="button button-dark" href="#contact">Build something meaningful <ArrowRight size={17} /></a>
             </div>
             <div className="reason-grid">
-              {reasons.map(({ icon: Icon, title, description }, index) => <motion.article className="reason-card" key={title} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={{ ...reveal, visible: { ...reveal.visible, transition: { ...reveal.visible.transition, delay: index * 0.06 } } }}><span className="reason-icon"><Icon size={20} strokeWidth={1.7} /></span><h3>{title}</h3><p>{description}</p></motion.article>)}
+              {reasons.map(({ icon: Icon, title, description }, index) => <motion.article className="reason-card" key={title} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={{ ...reveal, visible: { ...reveal.visible, transition: { ...reveal.visible.transition, delay: index * 0.06 } } }}><span className="reason-icon" aria-hidden="true"><Icon size={23} strokeWidth={1.8} /></span><h3>{title}</h3><p>{description}</p></motion.article>)}
             </div>
           </div>
         </section>
 
         <section className="technology-section">
-          <div className="container technology-layout"><div><span className="eyebrow">OUR TOOLKIT</span><h2>Modern by design.<br />Practical by choice.</h2><p>We use proven technologies that make sense for your product, your team, and where you want to go next.</p></div><div className="tech-cloud">{technologies.map((technology, index) => <motion.span key={technology} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.035 }}>{technology}</motion.span>)}</div></div>
+          <div className="container technology-layout"><div><span className="eyebrow">OUR TOOLKIT</span><h2>Modern by design.<br />Practical by choice.</h2><p>We use proven technologies that make sense for your product, your team, and where you want to go next.</p></div><div className="tech-cloud">{technologies.map((technology, index) => {
+            const Icon = technologyIcons[technology];
+            return <motion.span className="tech-chip" key={technology} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.035 }}><span className="tech-chip-icon" aria-hidden="true"><Icon size={18} strokeWidth={2} /></span><span>{technology}</span></motion.span>;
+          })}</div></div>
         </section>
 
         <section className="section process-section">
           <div className="container">
             <SectionHeading eyebrow="HOW WE WORK" title={<>Clarity at every step.</>} description="A collaborative, considered process that keeps your goals close from first conversation through launch." />
             <div className="process-track">
-              {processSteps.map(({ title, description }, index) => <motion.article className="process-step" key={title} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }} variants={{ ...reveal, visible: { ...reveal.visible, transition: { ...reveal.visible.transition, delay: index * 0.08 } } }}><div className="process-step-top"><span>{String(index + 1).padStart(2, "0")}</span><div className="process-node">{index === 0 ? <Compass size={17} /> : index === 1 ? <Sparkles size={17} /> : index === 2 ? <Code2 size={17} /> : index === 3 ? <Send size={17} /> : <ShieldCheck size={17} />}</div></div><h3>{title}</h3><p>{description}</p></motion.article>)}
+              {processSteps.map(({ title, description }, index) => <motion.article className="process-step" key={title} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }} variants={{ ...reveal, visible: { ...reveal.visible, transition: { ...reveal.visible.transition, delay: index * 0.08 } } }}><div className="process-step-top"><span>{String(index + 1).padStart(2, "0")}</span><div className="process-node" aria-hidden="true">{index === 0 ? <Compass size={20} /> : index === 1 ? <Sparkles size={20} /> : index === 2 ? <Code2 size={20} /> : index === 3 ? <Send size={20} /> : <ShieldCheck size={20} />}</div></div><h3>{title}</h3><p>{description}</p></motion.article>)}
             </div>
           </div>
         </section>
@@ -234,7 +282,8 @@ function App() {
         <section className="contact-section section" id="contact">
           <div className="container contact-layout">
             <div className="contact-intro"><span className="eyebrow">LET’S MAKE IT HAPPEN</span><h2>Tell us what you’re <span>thinking.</span></h2><p>Whether you have a clear brief or an early idea, we’d love to hear what you’re working on.</p>
-              <div className="contact-direct"><span className="contact-direct-icon"><Send size={17} /></span><div><small>PREFER EMAIL?</small><a href={`mailto:${contactEmail}`}>{contactEmail} <ArrowUpRight size={14} /></a></div></div>
+              <div className="contact-direct"><span className="contact-direct-icon"><Mail size={18} /></span><div><small>PREFER EMAIL?</small><a href={`mailto:${contactEmail}`}>{contactEmail} <ArrowUpRight size={14} /></a></div></div>
+              <div className="contact-direct"><span className="contact-direct-icon whatsapp-contact-icon"><WhatsAppIcon /></span><div><small>CALL OR WHATSAPP</small><a href="tel:+917044664328"><PhoneCall size={14} /> +91 70446 64328 (Call)</a><a href="https://wa.me/917044664328" target="_blank" rel="noreferrer">WhatsApp us <ArrowUpRight size={14} /></a></div></div>
               <div className="contact-location"><span className="location-pin"><span /></span><span>Kolkata, India<br /><small>Working with teams everywhere</small></span></div>
               <div className="contact-quote"><span>“</span><p>Good partnerships start with a good conversation.</p></div>
             </div>
@@ -246,8 +295,8 @@ function App() {
       <footer className="site-footer">
         <div className="container">
           <div className="footer-main">
-            <div className="footer-brand"><p className="footer-tagline">Where Innovation Finds Its Nest.</p><div className="footer-socials"><a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="Open Nest on LinkedIn">in</a><a href="https://github.com/" target="_blank" rel="noreferrer" aria-label="Open Nest on GitHub"><Code2 size={16} /></a><a href={`mailto:${contactEmail}`} aria-label="Email Open Nest"><Send size={15} /></a></div></div>
-            <div className="footer-links"><div><h4>Explore</h4><a href="#services">Services</a><a href="#products">What we build</a><a href="#work">Selected work</a><a href="#about">Why Open Nest</a></div><div><h4>Capabilities</h4><a href="#services">Software & mobile</a><a href="#services">AI & automation</a><a href="#services">Business platforms</a><a href="#services">Cloud & analytics</a></div><div><h4>Get in touch</h4><a href={`mailto:${contactEmail}`}>{contactEmail}</a><a href="#contact">Kolkata, India</a><a href="#contact">Start a project <ArrowUpRight size={13} /></a></div></div>
+            <div className="footer-brand"><p className="footer-tagline">Where Innovation Finds Its Nest.</p><div className="footer-socials"><a href="https://www.linkedin.com/company/open-nest-digital-solutions/" target="_blank" rel="noreferrer" aria-label="Open Nest on LinkedIn"><LinkedInIcon /></a><a href="https://www.facebook.com/opennestdigitalsolutions/" target="_blank" rel="noreferrer" aria-label="Open Nest on Facebook"><FacebookIcon /></a><a href="https://www.instagram.com/opennestdigitalsolutions/" target="_blank" rel="noreferrer" aria-label="Open Nest on Instagram"><InstagramIcon /></a><a href={`mailto:${contactEmail}`} aria-label="Email Open Nest"><Mail size={20} /></a></div></div>
+            <div className="footer-links"><div><h4>Explore</h4><a href="#services">Services</a><a href="#products">What we build</a><a href="#work">Selected work</a><a href="#about">Why Open Nest</a></div><div><h4>Capabilities</h4><a href="#services">Software & mobile</a><a href="#services">AI & automation</a><a href="#services">Business platforms</a><a href="#services">Cloud & analytics</a></div><div><h4>Get in touch</h4><a href={`mailto:${contactEmail}`}>{contactEmail}</a><a href="tel:+917044664328">+91 70446 64328</a><a href="https://wa.me/917044664328" target="_blank" rel="noreferrer">WhatsApp us</a><a href="#contact">Kolkata, India</a><a href="#contact">Start a project <ArrowUpRight size={13} /></a></div></div>
           </div>
           <div className="footer-bottom"><span>© {new Date().getFullYear()} · Thoughtfully built in Kolkata.</span><span>Thoughtfully built for what’s next <span className="footer-star">✦</span></span><a href="#home">Back to top ↑</a></div>
         </div>
