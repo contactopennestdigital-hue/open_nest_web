@@ -1,7 +1,8 @@
 import { useState } from "react";
-import emailjs from "@emailjs/browser";
 import { ArrowRight, CheckCircle2, LoaderCircle } from "lucide-react";
+import { trackAnalyticsEvent } from "../analytics.js";
 import { projectTypes } from "../data/site.js";
+import { submitWebsiteInquiry } from "../firebase.js";
 
 const initialForm = {
   name: "",
@@ -12,6 +13,7 @@ const initialForm = {
   budget: "",
   requirements: "",
   message: "",
+  website: "",
 };
 const contactEmail = import.meta.env.VITE_CONTACT_EMAIL || "contact.opennestdigital@gmail.com";
 
@@ -20,34 +22,55 @@ export default function ContactForm() {
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
 
-  const update = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
+  const update = (event) => {
+    const { name, value } = event.target;
+    setForm((current) => ({
+      ...current,
+      [name]: name === "phone" ? value.replace(/\D/g, "").slice(0, 10) : value,
+    }));
+  };
 
   const submit = async (event) => {
     event.preventDefault();
     setError("");
-    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
-
-    if (!serviceId || !templateId || !publicKey) {
+    if (form.website) {
       setStatus("error");
-      setError(`The contact form is not configured yet. Please email us directly at ${contactEmail}.`);
+      setError("We could not accept this submission. Please try again.");
       return;
     }
-
+    if (!form.email.trim() && !form.phone.trim()) {
+      setStatus("error");
+      setError("Please provide an email address or phone number so we can reach you.");
+      return;
+    }
+    if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setStatus("error");
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (form.phone.trim()) {
+      const digits = form.phone.replace(/\D/g, "").replace(/^91/, "");
+      if (!/^\d{10}$/.test(digits)) {
+        setStatus("error");
+        setError("Please enter exactly 10 digits for the mobile number.");
+        return;
+      }
+    }
+    if (form.message.trim().length < 10) {
+      setStatus("error");
+      setError("Please add a little more detail about your project.");
+      return;
+    }
     setStatus("sending");
     try {
-      await emailjs.send(serviceId, templateId, {
-        ...form,
-        title: `Website inquiry — ${form.projectType || "New project"}`,
-        time: new Date().toLocaleString(),
-      }, { publicKey });
+      await submitWebsiteInquiry(form);
+      trackAnalyticsEvent("generate_lead", { form_name: "contact" });
       setStatus("success");
       setForm(initialForm);
-    } catch (sendError) {
-      console.error("EmailJS submission failed:", sendError);
+    } catch (submitError) {
+      console.error("Contact inquiry submission failed:", submitError);
       setStatus("error");
-      setError(`We couldn't send your message just now. Please try again or email us at ${contactEmail}.`);
+      setError(`We couldn't save your request just now. Please try again or email us at ${contactEmail}.`);
     }
   };
 
@@ -56,7 +79,7 @@ export default function ContactForm() {
       <div className="form-success" role="status">
         <CheckCircle2 size={36} />
         <h3>Thanks for reaching out.</h3>
-        <p>Your project note is on its way. We’ll be in touch soon.</p>
+        <p>Your inquiry has been received and saved. We’ll be in touch soon.</p>
         <button className="text-button" onClick={() => setStatus("idle")}>Send another message <ArrowRight size={16} /></button>
       </div>
     );
@@ -64,11 +87,25 @@ export default function ContactForm() {
 
   return (
     <form className="contact-form" onSubmit={submit}>
+      <input
+        className="honeypot"
+        name="website"
+        tabIndex="-1"
+        autoComplete="off"
+        value={form.website}
+        onChange={update}
+        aria-hidden="true"
+      />
       <div className="form-grid">
         <label>Name <input name="name" autoComplete="name" value={form.name} onChange={update} placeholder="Your name" required /></label>
         <label>Company <input name="company" autoComplete="organization" value={form.company} onChange={update} placeholder="Company name" /></label>
-        <label>Email <input type="email" name="email" autoComplete="email" value={form.email} onChange={update} placeholder="you@company.com" required /></label>
-        <label>Phone <input type="tel" name="phone" autoComplete="tel" value={form.phone} onChange={update} placeholder="+91 00000 00000" /></label>
+        <label>Email <input type="email" name="email" autoComplete="email" value={form.email} onChange={update} placeholder="you@company.com" /></label>
+        <label>Mobile number
+          <div className="phone-input">
+            <span>+91</span>
+            <input type="tel" name="phone" autoComplete="tel" value={form.phone} onChange={update} placeholder="00000 00000" inputMode="numeric" maxLength="12" pattern="[0-9 ]{10,12}" />
+          </div>
+        </label>
         <label>Project type
           <select name="projectType" value={form.projectType} onChange={update} required>
             <option value="">Select a service</option>

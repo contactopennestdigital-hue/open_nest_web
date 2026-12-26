@@ -2,4 +2,7 @@ node_modules
 dist
 .env
 .env.local
+functions/.env
+functions/.env.*
+!functions/.env.example
 .DS_Store

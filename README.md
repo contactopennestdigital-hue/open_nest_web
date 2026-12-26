@@ -14,10 +14,10 @@ The site introduces the company, explains its services and product capabilities,
 - **12 product cards** covering employee management, billing, payroll, ERP, CRM, inventory, mobile applications, AI assistants, analytics dashboards, business portals, SaaS platforms, and attendance/leave.
 - Each product card uses a distinct, optimized WebP photo stored locally in `public/images/products/`; images are lazy-loaded, so the site does not make runtime requests to Unsplash.
 - Filterable portfolio with project-detail dialogs and lazy-loaded MP4 or WebM walkthroughs.
-- EmailJS contact form with validation, submission/error states, and a direct-email fallback when EmailJS is not configured.
+- Firebase-backed contact form with validation and submission/error states.
 - SEO metadata, Open Graph tags, Organization structured data, `robots.txt`, and `sitemap.xml`.
-- Optional Google Analytics and Microsoft Clarity integrations, enabled only when configured.
-- No custom backend or database is required.
+- Consent-gated Google Analytics 4 and Microsoft Clarity integrations.
+- Firebase Firestore stores inquiries; a Firebase callable function securely reads GA4 reports for the admin dashboard.
 
 Portfolio entries are explicitly presented as **illustrative concepts**, not client work. No client testimonials or measured project outcomes are invented.
 
@@ -27,10 +27,12 @@ Portfolio entries are explicitly presented as **illustrative concepts**, not cli
 - Framer Motion for reveal and interaction animations
 - Lucide React for icons
 - Tailwind CSS is installed and configured; the current visual system is primarily implemented in `src/styles.css`.
-- EmailJS for browser-based inquiry submissions
-- Static assets and Vite production output for deployment to Vercel
+- Firebase Authentication and Firestore for inquiry management
+- Google Analytics 4 for aggregated website analytics
+- Firebase Cloud Functions and the Google Analytics Data API for private dashboard reports
+- Static Vite output for deployment to Hostinger
 
-This is a single-page site using anchor navigation. It does not currently use React Router, ShadCN UI, Embla Carousel, React Player, or a backend service.
+This is a single-page site using anchor navigation and Firebase services; it does not currently use React Router, ShadCN UI, Embla Carousel, or React Player.
 
 ## Requirements
 
@@ -48,30 +50,32 @@ npm run dev
 
 Vite prints a local development URL, usually `http://localhost:5173`.
 
-Create a `.env.local` file in the project root if you want to configure EmailJS or analytics. Copy the variable names from `.env.example` and fill in the values you have. Vite loads these variables when the development server starts, so restart it after changing the file.
+Create a `.env.local` file in the project root and set the values from `.env.example`. Vite loads these variables when the development server starts, so restart it after changing the file.
 
 ## Environment variables
 
 | Variable | Required? | Purpose |
 | --- | --- | --- |
-| `VITE_EMAILJS_SERVICE_ID` | For form delivery | EmailJS service identifier |
-| `VITE_EMAILJS_TEMPLATE_ID` | For form delivery | EmailJS template identifier |
-| `VITE_EMAILJS_PUBLIC_KEY` | For form delivery | EmailJS public browser key |
-| `VITE_CONTACT_EMAIL` | Optional | Email address shown for direct contact and form fallback; defaults to `contact.opennestdigital@gmail.com` |
-| `VITE_GA_MEASUREMENT_ID` | Optional | Enables Google Analytics when set |
-| `VITE_CLARITY_PROJECT_ID` | Optional | Enables Microsoft Clarity when set |
+| `VITE_CONTACT_EMAIL` | Optional | Email address shown for direct contact; defaults to `contact.opennestdigital@gmail.com` |
+| `VITE_GA_MEASUREMENT_ID` | Before launch | GA4 web stream measurement ID, such as `G-XXXXXXXXXX` |
+| `VITE_CLARITY_PROJECT_ID` | Optional | Microsoft Clarity project ID |
 
-`.env.local` is excluded by `.gitignore`. Do not put private credentials or server-side secrets in `VITE_*` variables: Vite embeds them in browser-accessible code. The EmailJS public key is intended for browser use; configure EmailJS domain restrictions, template validation, and abuse controls before launch.
+`.env.local` is excluded by `.gitignore`. `VITE_*` values are embedded in browser-accessible code, so never put private credentials or server-side secrets there. Analytics scripts are loaded only after the visitor allows optional analytics in the consent banner.
 
-### Configure the EmailJS template
+### Configure Google Analytics 4
 
-The form submits these template parameters:
+1. Create a GA4 property and Web data stream for `https://www.opennestdigitalsolutions.com`.
+2. Add the web stream's Measurement ID to `.env.local` as `VITE_GA_MEASUREMENT_ID`. The site sends standard page views and a `generate_lead` event after a contact inquiry is successfully saved; no form details or other personally identifying information are sent to GA4.
+3. In GA4 Admin, mark `generate_lead` as a key event so the dashboard can report lead conversion rates.
+4. Enable the Google Analytics Data API in the Firebase/Google Cloud project. Add the deployed Firebase Functions runtime service account to the GA4 property with the **Viewer** role.
+5. Copy `functions/.env.example` to `functions/.env.seraphis-care-project` and set `GA4_PROPERTY_ID` to the numeric GA4 property ID. The property ID is different from the web stream Measurement ID. Keep the generated environment file private.
+6. Deploy the report function from this project with `firebase deploy --only functions:ga4-analytics`. Firebase Cloud Functions requires the Firebase project to have billing enabled. The dashboard calls this authenticated function; no Google credentials are exposed in browser code.
 
 ```text
-name, company, email, phone, projectType, budget, requirements, message, title, time
+VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 ```
 
-Set the EmailJS service, template, and public key in `.env.local`. Without all three, the form will not submit and instead displays the configured direct contact email. The form also shows an explicit error if EmailJS rejects a submission.
+GA4 reports are processed by Google and may not include a visit immediately. The dashboard's **Today** and selected-date ranges use the GA4 property's reporting time zone.
 
 ## Portfolio videos
 
@@ -111,14 +115,22 @@ The product gallery uses locally stored Unsplash images in `public/images/produc
 ├── src/
 │   ├── App.jsx                   # Page sections, navigation, and portfolio filters
 │   ├── components/
-│   │   ├── Analytics.jsx         # Optional Google Analytics and Clarity
-│   │   ├── ContactForm.jsx       # EmailJS form and fallback states
+│   │   ├── Analytics.jsx         # Consent-gated Google Analytics and Clarity
+│   │   ├── ContactForm.jsx       # Firebase inquiry form and GA4 lead event
 │   │   ├── SectionHeading.jsx    # Shared section heading layout
 │   │   └── VideoModal.jsx        # Accessible portfolio video/detail dialog
+│   ├── analytics.js              # Consent state and GA4 event helper
+│   ├── firebase.js               # Firestore inquiry submission
 │   ├── data/
 │   │   └── site.js               # Services, products, projects, and site content
 │   ├── main.jsx                  # React entry point
 │   └── styles.css                # Theme, layout, responsive rules, and animation styles
+├── functions/
+│   ├── index.js                  # Authenticated GA4 Data API reports
+│   ├── package.json
+│   └── .env.example              # GA4 property ID variable
+├── firebase.json                 # Firebase Functions deployment config
+├── .firebaserc                   # Firebase project alias
 ├── .env.example                  # Environment variable names and defaults
 ├── package.json
 └── vite.config.js
@@ -140,19 +152,21 @@ npm run preview
 
 The production files are written to `dist/`. There is currently no automated test script in `package.json`; use the production build as the basic compile check.
 
-## Deploy to Vercel
+## Deploy to Hostinger
 
-1. Import the repository into Vercel.
-2. Use the Vite defaults: build command `npm run build`, output directory `dist`.
-3. Add the required EmailJS variables and any optional analytics IDs in Vercel's project environment settings.
-4. Deploy, then configure the desired custom domain and SSL in Vercel.
-5. Rebuild and redeploy after changing environment variables or domain metadata.
+1. Set the production values in `.env.local` before building. Static hosting does not read Vite environment variables at runtime.
+2. Run `npm run build`.
+3. Upload the **contents** of `dist/` (including `.htaccess`) to Hostinger's `public_html` directory, not the `dist` directory itself.
+4. Point `www.opennestdigitalsolutions.com` to Hostinger, enable SSL, and keep the included `.htaccess` redirect so HTTP and the non-`www` domain resolve to the HTTPS `www` canonical URL.
+5. Rebuild and re-upload after changing environment values or site metadata.
+
+Deploy the GA4 reporting function separately from the static website. Configure `functions/.env.seraphis-care-project`, enable the Google Analytics Data API, grant the function's runtime service account Viewer access to the GA4 property, then run `firebase deploy --only functions:ga4-analytics` from the project root. This uses an isolated Firebase Functions codebase and requires Firebase CLI access and a billing-enabled Firebase project.
 
 ### Before launch
 
-- `opennest.in` is the current canonical domain in `index.html`, `public/sitemap.xml`, and `public/robots.txt`. If using another domain, update the canonical URL, Open Graph URL/image, Organization schema URL/logo, and sitemap/robots references.
+- The canonical domain is `https://www.opennestdigitalsolutions.com/` in `index.html`, `public/sitemap.xml`, and `public/robots.txt`.
 - Confirm the contact email in `VITE_CONTACT_EMAIL` and in the Organization schema in `index.html`; the official email, phone/WhatsApp number, and LinkedIn, Facebook, and Instagram profiles are configured there and in the site footer.
-- Configure a privacy notice and any required consent before enabling Google Analytics or Microsoft Clarity. Adding the corresponding IDs loads the vendor scripts; a consent-management flow is not included.
+- Publish a privacy notice describing analytics and contact-form processing. The consent banner provides an opt-in for optional analytics but is not legal advice or a substitute for reviewing applicable privacy requirements.
 - Add approved client testimonials, case studies, and portfolio videos before presenting them as client work or measured outcomes.
 
 ## Content and design maintenance

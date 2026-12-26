@@ -1,0 +1,15 @@
+{
+  "name": "opennest-analytics-functions",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "lint": "node --check index.js"
+  },
+  "dependencies": {
+    "@google-analytics/data": "^7.4.1",
+    "firebase-functions": "^7.4.1"
+  }
+}
