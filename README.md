@@ -16,7 +16,7 @@ The site introduces the company, explains its services and product capabilities,
 - Filterable portfolio with six interactive project demos and a responsive live-preview dialog.
 - Firebase-backed inquiry form with validation and submission/error states; accepted inquiries are saved to Firestore, not emailed automatically.
 - SEO metadata, Open Graph tags, Organization structured data, `robots.txt`, and `sitemap.xml`.
-- Consent-gated Google Analytics 4 and Microsoft Clarity integrations.
+- Consent-gated Google Analytics 4 and optional Microsoft Clarity integration (Clarity is not currently enabled).
 - A Firebase callable function securely reads GA4 reports for the admin dashboard.
 
 Portfolio entries are **interactive sample demos**, not client case studies. Any reviews, transactions, bookings, or outcomes shown inside the demo websites are illustrative sample content.
@@ -63,22 +63,22 @@ Vite loads these variables when the development server starts, so restart it aft
 | Variable | Required? | Purpose |
 | --- | --- | --- |
 | `VITE_CONTACT_EMAIL` | Optional | Email address shown for direct contact; defaults to `contact@opennestdigitalsolutions.com` |
-| `VITE_GA_MEASUREMENT_ID` | Set for GA4 tracking | `G-LPRQHSQRPP`; analytics loads only after visitor consent |
+| `VITE_GA_MEASUREMENT_ID` | Set for GA4 tracking | `G-RT1DWDEL8S`; analytics loads only after visitor consent |
 | `VITE_CLARITY_PROJECT_ID` | Optional | Microsoft Clarity project ID |
 
 `.env.local` is excluded by `.gitignore`. `VITE_*` values are embedded in browser-accessible code, so never put private credentials or server-side secrets there. Analytics scripts are loaded only after the visitor allows optional analytics in the consent banner. If both analytics IDs are blank, analytics and the consent banner are disabled.
 
 ### Configure Google Analytics 4
 
-1. The website's GA4 Web stream Measurement ID is `G-LPRQHSQRPP`, configured in `.env.local` and `.env.example`. The stream URL should match the canonical `https://www.opennestdigitalsolutions.com/` domain.
-2. Ensure the production build uses `VITE_GA_MEASUREMENT_ID=G-LPRQHSQRPP`. The site sends standard page views and a `generate_lead` event after a contact inquiry is successfully saved; no form details or other personally identifying information are sent to GA4.
+1. The website's GA4 Web stream Measurement ID is `G-RT1DWDEL8S`, configured in `.env.local` and `.env.example`. The stream URL should match the canonical `https://www.opennestdigitalsolutions.com/` domain.
+2. Ensure the production build uses `VITE_GA_MEASUREMENT_ID=G-RT1DWDEL8S`. The site sends standard page views and a `generate_lead` event after a contact inquiry is successfully saved; no form details or other personally identifying information are sent to GA4.
 3. In GA4 Admin, mark `generate_lead` as a key event so the dashboard can report lead conversion rates.
-4. Enable the Google Analytics Data API in the Firebase/Google Cloud project. Add the deployed Firebase Functions runtime service account to the GA4 property with the **Viewer** role.
-5. Copy `functions/.env.example` to `functions/.env.seraphis-care-project` and set `GA4_PROPERTY_ID` to the numeric GA4 property ID. This is different from both the Measurement ID (`G-LPRQHSQRPP`) and the stream ID (`16669543807`) shown in Web stream details. Keep the generated environment file private.
+4. Enable the Google Analytics Data API in the Firebase/Google Cloud project. Add the deployed Firebase Functions runtime service account `243675704470-compute@developer.gserviceaccount.com` to GA4 property `569458426` with the **Viewer** role.
+5. Copy `functions/.env.example` to `functions/.env.seraphis-care-project`; it is configured with GA4 property ID `569458426`. This is different from both the Measurement ID (`G-RT1DWDEL8S`) and the stream ID (`16669926259`) shown in Web stream details. Keep the generated environment file private.
 6. Deploy the report function from this project with `firebase deploy --only functions:ga4-analytics`. Firebase Cloud Functions requires the Firebase project to have billing enabled. The dashboard calls this authenticated function; no Google credentials are exposed in browser code.
 
 ```text
-VITE_GA_MEASUREMENT_ID=G-LPRQHSQRPP
+VITE_GA_MEASUREMENT_ID=G-RT1DWDEL8S
 ```
 
 GA4 reports are processed by Google and may not include a visit immediately. The dashboard's **Today** and selected-date ranges use the GA4 property's reporting time zone.
@@ -125,6 +125,8 @@ The product gallery uses locally stored Unsplash images in `public/images/produc
 │   ├── images/
 │   │   └── products/             # Optimized product-card photos
 │   ├── open-nest-logo.png        # Company logo and favicon source
+│   ├── privacy-policy/
+│   │   └── index.html            # Standalone, responsive privacy policy
 │   ├── robots.txt
 │   ├── sitemap.xml
 │   └── videos/                   # Optional MP4 or WebM portfolio walkthroughs
@@ -198,7 +200,7 @@ The private Functions environment file is recreated from the tracked example and
 
 ## Deploy to Hostinger
 
-1. Make sure `.env.local` contains the production public values before building. `VITE_CONTACT_EMAIL` defaults to `contact@opennestdigitalsolutions.com`; GA4 tracking uses `G-LPRQHSQRPP` and loads only after visitor consent. Static hosting does not read Vite environment variables at runtime.
+1. Make sure `.env.local` contains the production public values before building. `VITE_CONTACT_EMAIL` defaults to `contact@opennestdigitalsolutions.com`; GA4 tracking uses `G-RT1DWDEL8S` and loads only after visitor consent. Static hosting does not read Vite environment variables at runtime.
 2. Run `npm run build`.
 3. Upload the **contents** of `dist/` (including `.htaccess`) to Hostinger's `public_html` directory, not the `dist` directory itself.
 4. Point `www.opennestdigitalsolutions.com` to Hostinger, enable SSL, and keep the included `.htaccess` redirect so HTTP and the non-`www` domain resolve to the HTTPS `www` canonical URL.
@@ -211,7 +213,7 @@ Deploy the GA4 reporting function separately from the static website. Configure 
 - The canonical domain is `https://www.opennestdigitalsolutions.com/` in `index.html`, `public/sitemap.xml`, and `public/robots.txt`.
 - Confirm `contact@opennestdigitalsolutions.com` is active and receiving mail, and check any `VITE_CONTACT_EMAIL` override plus the Organization schema in `index.html`. The contact form saves inquiry documents to the `opennestweb` Firestore database and does not send email notifications; verify the database and its write rules, then test a submission and confirm how inquiries will be monitored.
 - Set GA4 and/or Clarity IDs before building if you want those optional analytics integrations enabled.
-- Publish a privacy notice describing analytics and contact-form processing. The consent banner provides an opt-in for optional analytics but is not legal advice or a substitute for reviewing applicable privacy requirements.
+- The responsive Privacy Policy is published at `/privacy-policy/`, linked from the footer and inquiry form, and included in the sitemap. Keep it aligned with deployed data practices and review applicable legal requirements with qualified counsel.
 - Keep demo content clearly identified as illustrative; publish client testimonials, case studies, or measured outcomes only when verified and approved.
 
 ## Content and design maintenance

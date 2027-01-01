@@ -127,7 +127,7 @@ export default function ContactForm() {
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="form-submit-row">
-        <p>By submitting, you agree to be contacted about your inquiry.</p>
+        <p>We use your details to respond to this inquiry. See our <a href="/privacy-policy/">Privacy Policy</a>.</p>
         <button className="button button-primary" type="submit" disabled={status === "sending"}>
           {status === "sending" ? <><LoaderCircle className="spin" size={17} /> Sending</> : <>Send inquiry <ArrowRight size={17} /></>}
         </button>
