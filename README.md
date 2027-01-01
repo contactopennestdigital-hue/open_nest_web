@@ -36,7 +36,7 @@ This is a single-page site using anchor navigation and Firebase services; it doe
 
 ## Requirements
 
-- Node.js 18 or newer
+- Node.js 22.12 or newer
 - npm
 
 ## Run locally
@@ -50,32 +50,40 @@ npm run dev
 
 Vite prints a local development URL, usually `http://localhost:5173`.
 
-Create a `.env.local` file in the project root and set the values from `.env.example`. Vite loads these variables when the development server starts, so restart it after changing the file.
+Create `.env.local` from the tracked example, then adjust public settings if needed. In PowerShell:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Vite loads these variables when the development server starts, so restart it after changing the file.
 
 ## Environment variables
 
 | Variable | Required? | Purpose |
 | --- | --- | --- |
 | `VITE_CONTACT_EMAIL` | Optional | Email address shown for direct contact; defaults to `contact@opennestdigitalsolutions.com` |
-| `VITE_GA_MEASUREMENT_ID` | Optional | GA4 web stream measurement ID, such as `G-XXXXXXXXXX`; blank disables GA4 tracking |
+| `VITE_GA_MEASUREMENT_ID` | Set for GA4 tracking | `G-LPRQHSQRPP`; analytics loads only after visitor consent |
 | `VITE_CLARITY_PROJECT_ID` | Optional | Microsoft Clarity project ID |
 
 `.env.local` is excluded by `.gitignore`. `VITE_*` values are embedded in browser-accessible code, so never put private credentials or server-side secrets there. Analytics scripts are loaded only after the visitor allows optional analytics in the consent banner. If both analytics IDs are blank, analytics and the consent banner are disabled.
 
 ### Configure Google Analytics 4
 
-1. Create a GA4 property and Web data stream for `https://www.opennestdigitalsolutions.com`.
-2. Add the web stream's Measurement ID to `.env.local` as `VITE_GA_MEASUREMENT_ID`. The site sends standard page views and a `generate_lead` event after a contact inquiry is successfully saved; no form details or other personally identifying information are sent to GA4.
+1. The website's GA4 Web stream Measurement ID is `G-LPRQHSQRPP`, configured in `.env.local` and `.env.example`. The stream URL should match the canonical `https://www.opennestdigitalsolutions.com/` domain.
+2. Ensure the production build uses `VITE_GA_MEASUREMENT_ID=G-LPRQHSQRPP`. The site sends standard page views and a `generate_lead` event after a contact inquiry is successfully saved; no form details or other personally identifying information are sent to GA4.
 3. In GA4 Admin, mark `generate_lead` as a key event so the dashboard can report lead conversion rates.
 4. Enable the Google Analytics Data API in the Firebase/Google Cloud project. Add the deployed Firebase Functions runtime service account to the GA4 property with the **Viewer** role.
-5. Copy `functions/.env.example` to `functions/.env.seraphis-care-project` and set `GA4_PROPERTY_ID` to the numeric GA4 property ID. The property ID is different from the web stream Measurement ID. Keep the generated environment file private.
+5. Copy `functions/.env.example` to `functions/.env.seraphis-care-project` and set `GA4_PROPERTY_ID` to the numeric GA4 property ID. This is different from both the Measurement ID (`G-LPRQHSQRPP`) and the stream ID (`16669543807`) shown in Web stream details. Keep the generated environment file private.
 6. Deploy the report function from this project with `firebase deploy --only functions:ga4-analytics`. Firebase Cloud Functions requires the Firebase project to have billing enabled. The dashboard calls this authenticated function; no Google credentials are exposed in browser code.
 
 ```text
-VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX
+VITE_GA_MEASUREMENT_ID=G-LPRQHSQRPP
 ```
 
 GA4 reports are processed by Google and may not include a visit immediately. The dashboard's **Today** and selected-date ranges use the GA4 property's reporting time zone.
+
+The admin dashboard reads reports through the authenticated Firebase function; do not install the public-site Measurement ID in the admin app, which would mix admin activity into public-site analytics.
 
 ## Portfolio demos
 
@@ -162,9 +170,35 @@ npm run preview
 
 The production files are written to `dist/`; the build also prerenders the homepage so its main content is present in the initial HTML for crawlers and social previews. There is currently no automated test script in `package.json`; use the production build as the basic compile check.
 
+## GitHub and redeployment
+
+The GitHub repository should contain source code, lock files, `public/demos/`, and the `.env.example` templates. Do not upload `.env.local`, `functions/.env.seraphis-care-project`, `node_modules/`, or generated `dist/` folders. The environment files are ignored; the tracked examples contain the public GA4 IDs needed to recreate the build configuration.
+
+After cloning or pulling the repository, rebuild the public site from its root:
+
+```powershell
+npm ci
+if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
+npm run build
+```
+
+For CI builds, provide `VITE_CONTACT_EMAIL` and `VITE_GA_MEASUREMENT_ID` as build environment variables; Vite embeds them into the generated client bundle. The example file is not loaded automatically.
+
+Deploy or refresh the GA4 reporting function separately:
+
+```powershell
+npm ci --prefix functions
+if (!(Test-Path functions\.env.seraphis-care-project)) {
+  Copy-Item functions\.env.example functions\.env.seraphis-care-project
+}
+firebase deploy --only functions:ga4-analytics --project seraphis-care-project
+```
+
+The private Functions environment file is recreated from the tracked example and must not be committed.
+
 ## Deploy to Hostinger
 
-1. If you need analytics or a contact-email override, set those public `VITE_*` values in `.env.local` before building. `VITE_CONTACT_EMAIL` defaults to `contact@opennestdigitalsolutions.com`; blank analytics IDs disable tracking. Static hosting does not read Vite environment variables at runtime.
+1. Make sure `.env.local` contains the production public values before building. `VITE_CONTACT_EMAIL` defaults to `contact@opennestdigitalsolutions.com`; GA4 tracking uses `G-LPRQHSQRPP` and loads only after visitor consent. Static hosting does not read Vite environment variables at runtime.
 2. Run `npm run build`.
 3. Upload the **contents** of `dist/` (including `.htaccess`) to Hostinger's `public_html` directory, not the `dist` directory itself.
 4. Point `www.opennestdigitalsolutions.com` to Hostinger, enable SSL, and keep the included `.htaccess` redirect so HTTP and the non-`www` domain resolve to the HTTPS `www` canonical URL.

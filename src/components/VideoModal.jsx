@@ -1,10 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { CirclePlay, X } from "lucide-react";
-import { useState } from "react";
+import { CirclePlay, ExternalLink, Maximize2, Minimize2, X } from "lucide-react";
 
 export default function VideoModal({ project, onClose }) {
   const [videoUnavailable, setVideoUnavailable] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const videoType = project?.video?.toLowerCase().endsWith(".webm") ? "video/webm" : "video/mp4";
 
   useEffect(() => {
@@ -22,11 +22,28 @@ export default function VideoModal({ project, onClose }) {
   if (!project) return null;
 
   return createPortal(
-    <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <section className={`video-modal${project.demoUrl ? " live-demo-modal" : ""}`} role="dialog" aria-modal="true" aria-labelledby="video-title">
+    <div className={`modal-backdrop${isExpanded ? " modal-backdrop-expanded" : ""}`} role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+      <section className={`video-modal${project.demoUrl ? " live-demo-modal" : ""}${isExpanded ? " live-demo-expanded" : ""}`} role="dialog" aria-modal="true" aria-labelledby="video-title">
         <div className={`modal-player${project.demoUrl ? " live-demo-player" : ` ${project.color}`}`}>
           {project.demoUrl ? (
-            <iframe className="live-demo-frame" src={project.demoUrl} title={`${project.title} interactive live demo`} allow="fullscreen" loading="eager" />
+            <>
+              <div className="demo-toolbar">
+                <span className="demo-toolbar-title">{project.title} demo</span>
+                <div className="demo-toolbar-actions">
+                  <a className="demo-toolbar-action" href={project.demoUrl} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title} demo in a new tab`}>
+                    <ExternalLink size={16} /><span>Open in new tab</span>
+                  </a>
+                  <button className="demo-toolbar-action" type="button" onClick={() => setIsExpanded((expanded) => !expanded)} aria-label={isExpanded ? "Restore preview size" : "Expand preview"} aria-pressed={isExpanded}>
+                    {isExpanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+                    <span>{isExpanded ? "Restore" : "Expand"}</span>
+                  </button>
+                  <button className="demo-toolbar-close" type="button" onClick={onClose} aria-label={`Close ${project.title} demo preview`}>
+                    <X size={20} />
+                  </button>
+                </div>
+              </div>
+              <iframe className="live-demo-frame" src={project.demoUrl} title={`${project.title} interactive live demo`} allow="fullscreen" loading="eager" />
+            </>
           ) : !project.videoAvailable || videoUnavailable ? (
             <div className="video-unavailable">
               <CirclePlay size={35} />
@@ -39,9 +56,9 @@ export default function VideoModal({ project, onClose }) {
               Your browser does not support HTML video.
             </video>
           )}
-          <button className="modal-close" onClick={onClose} aria-label={project.demoUrl ? "Close live demo" : "Close video"}>
+          {!project.demoUrl && <button className="modal-close" onClick={onClose} aria-label="Close video">
             <X size={20} />
-          </button>
+          </button>}
         </div>
         <div className="modal-copy">
           <span className="eyebrow">{project.demoUrl ? "Live project demo" : "Portfolio concept"} · {project.type}</span>
