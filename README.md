@@ -4,7 +4,7 @@
 
 A responsive, single-page company website for Open Nest Digital Solutions, a software engineering, AI, automation, and digital transformation partner based in Kolkata, India.
 
-The site introduces the company, explains its services and product capabilities, showcases illustrative portfolio concepts, and gives prospective clients a way to make an inquiry.
+The site introduces the company, explains its services and product capabilities, showcases six interactive website demos, and gives prospective clients a way to make an inquiry.
 
 ## Project highlights
 
@@ -13,13 +13,13 @@ The site introduces the company, explains its services and product capabilities,
 - Sections for services, products, portfolio, company strengths, technologies, delivery process, partnership approach, and contact.
 - **12 product cards** covering employee management, billing, payroll, ERP, CRM, inventory, mobile applications, AI assistants, analytics dashboards, business portals, SaaS platforms, and attendance/leave.
 - Each product card uses a distinct, optimized WebP photo stored locally in `public/images/products/`; images are lazy-loaded, so the site does not make runtime requests to Unsplash.
-- Filterable portfolio with project-detail dialogs and lazy-loaded MP4 or WebM walkthroughs.
-- Firebase-backed contact form with validation and submission/error states.
+- Filterable portfolio with six interactive project demos and a responsive live-preview dialog.
+- Firebase-backed inquiry form with validation and submission/error states; accepted inquiries are saved to Firestore, not emailed automatically.
 - SEO metadata, Open Graph tags, Organization structured data, `robots.txt`, and `sitemap.xml`.
 - Consent-gated Google Analytics 4 and Microsoft Clarity integrations.
-- Firebase Firestore stores inquiries; a Firebase callable function securely reads GA4 reports for the admin dashboard.
+- A Firebase callable function securely reads GA4 reports for the admin dashboard.
 
-Portfolio entries are explicitly presented as **illustrative concepts**, not client work. No client testimonials or measured project outcomes are invented.
+Portfolio entries are **interactive sample demos**, not client case studies. Any reviews, transactions, bookings, or outcomes shown inside the demo websites are illustrative sample content.
 
 ## Technology
 
@@ -27,7 +27,7 @@ Portfolio entries are explicitly presented as **illustrative concepts**, not cli
 - Framer Motion for reveal and interaction animations
 - Lucide React for icons
 - Tailwind CSS is installed and configured; the current visual system is primarily implemented in `src/styles.css`.
-- Firebase Authentication and Firestore for inquiry management
+- Firebase Authentication for the protected analytics dashboard and Firestore for contact inquiries
 - Google Analytics 4 for aggregated website analytics
 - Firebase Cloud Functions and the Google Analytics Data API for private dashboard reports
 - Static Vite output for deployment to Hostinger
@@ -56,11 +56,11 @@ Create a `.env.local` file in the project root and set the values from `.env.exa
 
 | Variable | Required? | Purpose |
 | --- | --- | --- |
-| `VITE_CONTACT_EMAIL` | Optional | Email address shown for direct contact; defaults to `contact.opennestdigital@gmail.com` |
-| `VITE_GA_MEASUREMENT_ID` | Before launch | GA4 web stream measurement ID, such as `G-XXXXXXXXXX` |
+| `VITE_CONTACT_EMAIL` | Optional | Email address shown for direct contact; defaults to `contact@opennestdigitalsolutions.com` |
+| `VITE_GA_MEASUREMENT_ID` | Optional | GA4 web stream measurement ID, such as `G-XXXXXXXXXX`; blank disables GA4 tracking |
 | `VITE_CLARITY_PROJECT_ID` | Optional | Microsoft Clarity project ID |
 
-`.env.local` is excluded by `.gitignore`. `VITE_*` values are embedded in browser-accessible code, so never put private credentials or server-side secrets there. Analytics scripts are loaded only after the visitor allows optional analytics in the consent banner.
+`.env.local` is excluded by `.gitignore`. `VITE_*` values are embedded in browser-accessible code, so never put private credentials or server-side secrets there. Analytics scripts are loaded only after the visitor allows optional analytics in the consent banner. If both analytics IDs are blank, analytics and the consent banner are disabled.
 
 ### Configure Google Analytics 4
 
@@ -77,23 +77,24 @@ VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 
 GA4 reports are processed by Google and may not include a visit immediately. The dashboard's **Today** and selected-date ranges use the GA4 property's reporting time zone.
 
-## Portfolio videos
+## Portfolio demos
 
-The project gallery currently contains concept demos. To add a walkthrough:
+The portfolio bundles six interactive websites as static files in `public/demos/`: MediNest Services, Nestpulse Fitness, Mountain View Homestay, Rumi's Kitchen, Streetwear Fashion Clothing, and Jimmy's Salon & Spa. The demos run from the Open Nest domain in an iframe and do not depend on localhost ports or another server. Their business data, bookings, orders, and payments are illustrative only. Demo HTML responses include `X-Robots-Tag: noindex, follow` and are intentionally excluded from the sitemap so search listings focus on the Open Nest business site.
 
-1. Add the video to `public/videos/` using the matching filename below. MP4 and WebM are supported.
-2. In `src/data/site.js`, set that project's `videoAvailable` value to `true`.
+The current production output is about 74 MB with all demo assets included; check hosting upload and storage limits after rebuilding.
 
-| Project | Video filename |
-| --- | --- |
-| People operations | `people-operations.mp4` |
-| Billing platform | `billing-platform.mp4` |
-| Analytics dashboard | `analytics-dashboard.mp4` |
-| AI assistant | `ai-assistant.mp4` |
-| Mobile app | `mobile-app.mp4` |
-| Workflow automation | `workflow-automation.mp4` |
+To refresh a bundled demo, build its source with the matching Vite base path, then copy the contents of its `dist/` folder into the corresponding `public/demos/` folder:
 
-Videos are only requested when a visitor opens the project dialog. The modal selects the video MIME type from the file extension; the current clips are optimized H.264 MP4 files, and WebM is also supported. If a clip is missing or cannot play, the dialog displays a helpful fallback. The current walkthroughs use fictional sample data and simulated interactions; the AI reply is scripted and workflow notifications are not sent. Keep project descriptions and impact statements clearly identified as concepts unless verified client work has been approved for publication.
+| Project | Source folder | Vite base path | Destination |
+| --- | --- | --- | --- |
+| MediNest Services | `C:\Sahil\MyProject\DemoPortfolioSites\DoctorAppointmentOnline` | `/demos/medinest/` | `public/demos/medinest/` |
+| Nestpulse Fitness | `C:\Sahil\MyProject\DemoPortfolioSites\FitnessManagement` | `/demos/fitness-management/` | `public/demos/fitness-management/` |
+| Mountain View Homestay | `C:\Sahil\MyProject\DemoPortfolioSites\HomestayWebsite` | `/demos/homestay-website/` | `public/demos/homestay-website/` |
+| Rumi's Kitchen | `C:\Sahil\MyProject\DemoPortfolioSites\OnlineFoodDelivery` | `/demos/online-food-delivery/` | `public/demos/online-food-delivery/` |
+| Streetwear Fashion Clothing | `C:\Sahil\MyProject\DemoPortfolioSites\OnlineClothing` | `/demos/online-clothing/` | `public/demos/online-clothing/` |
+| Jimmy's Salon & Spa | `C:\Sahil\MyProject\DemoPortfolioSites\Spa&SalonWeb` | `/demos/spa-salon/` | `public/demos/spa-salon/` |
+
+For example, from a project's source folder run `npm run build -- --base=/demos/online-food-delivery/`. Each demo selects hash-based routing and base-aware local assets when built under a subpath, while retaining normal browser routing during standalone development. The main site's `npm run build` copies the bundled demos into `dist/` for deployment.
 
 ## Product photos
 
@@ -106,25 +107,34 @@ The product gallery uses locally stored Unsplash images in `public/images/produc
 ├── index.html                    # Page metadata, fonts, and Organization schema
 ├── public/
 │   ├── favicon.svg
+│   ├── demos/
+│   │   ├── medinest/             # Bundled, interactive MediNest demo
+│   │   ├── fitness-management/   # Bundled, interactive Nestpulse Fitness demo
+│   │   ├── homestay-website/     # Bundled, interactive homestay demo
+│   │   ├── online-food-delivery/ # Bundled, interactive restaurant ordering demo
+│   │   ├── online-clothing/      # Bundled, interactive fashion storefront demo
+│   │   └── spa-salon/            # Bundled, interactive salon and spa demo
 │   ├── images/
 │   │   └── products/             # Optimized product-card photos
 │   ├── open-nest-logo.png        # Company logo and favicon source
 │   ├── robots.txt
 │   ├── sitemap.xml
-│   └── videos/                   # MP4 or WebM portfolio walkthroughs
+│   └── videos/                   # Optional MP4 or WebM portfolio walkthroughs
 ├── src/
 │   ├── App.jsx                   # Page sections, navigation, and portfolio filters
 │   ├── components/
 │   │   ├── Analytics.jsx         # Consent-gated Google Analytics and Clarity
 │   │   ├── ContactForm.jsx       # Firebase inquiry form and GA4 lead event
 │   │   ├── SectionHeading.jsx    # Shared section heading layout
-│   │   └── VideoModal.jsx        # Accessible portfolio video/detail dialog
+│   │   └── VideoModal.jsx        # Accessible live-demo preview dialog
 │   ├── analytics.js              # Consent state and GA4 event helper
 │   ├── firebase.js               # Firestore inquiry submission
 │   ├── data/
 │   │   └── site.js               # Services, products, projects, and site content
 │   ├── main.jsx                  # React entry point
 │   └── styles.css                # Theme, layout, responsive rules, and animation styles
+├── scripts/
+│   └── prerender.mjs             # Build-time server render of the homepage
 ├── functions/
 │   ├── index.js                  # Authenticated GA4 Data API reports
 │   ├── package.json
@@ -150,11 +160,11 @@ Preview the built site locally:
 npm run preview
 ```
 
-The production files are written to `dist/`. There is currently no automated test script in `package.json`; use the production build as the basic compile check.
+The production files are written to `dist/`; the build also prerenders the homepage so its main content is present in the initial HTML for crawlers and social previews. There is currently no automated test script in `package.json`; use the production build as the basic compile check.
 
 ## Deploy to Hostinger
 
-1. Set the production values in `.env.local` before building. Static hosting does not read Vite environment variables at runtime.
+1. If you need analytics or a contact-email override, set those public `VITE_*` values in `.env.local` before building. `VITE_CONTACT_EMAIL` defaults to `contact@opennestdigitalsolutions.com`; blank analytics IDs disable tracking. Static hosting does not read Vite environment variables at runtime.
 2. Run `npm run build`.
 3. Upload the **contents** of `dist/` (including `.htaccess`) to Hostinger's `public_html` directory, not the `dist` directory itself.
 4. Point `www.opennestdigitalsolutions.com` to Hostinger, enable SSL, and keep the included `.htaccess` redirect so HTTP and the non-`www` domain resolve to the HTTPS `www` canonical URL.
@@ -165,9 +175,10 @@ Deploy the GA4 reporting function separately from the static website. Configure 
 ### Before launch
 
 - The canonical domain is `https://www.opennestdigitalsolutions.com/` in `index.html`, `public/sitemap.xml`, and `public/robots.txt`.
-- Confirm the contact email in `VITE_CONTACT_EMAIL` and in the Organization schema in `index.html`; the official email, phone/WhatsApp number, and LinkedIn, Facebook, and Instagram profiles are configured there and in the site footer.
+- Confirm `contact@opennestdigitalsolutions.com` is active and receiving mail, and check any `VITE_CONTACT_EMAIL` override plus the Organization schema in `index.html`. The contact form saves inquiry documents to the `opennestweb` Firestore database and does not send email notifications; verify the database and its write rules, then test a submission and confirm how inquiries will be monitored.
+- Set GA4 and/or Clarity IDs before building if you want those optional analytics integrations enabled.
 - Publish a privacy notice describing analytics and contact-form processing. The consent banner provides an opt-in for optional analytics but is not legal advice or a substitute for reviewing applicable privacy requirements.
-- Add approved client testimonials, case studies, and portfolio videos before presenting them as client work or measured outcomes.
+- Keep demo content clearly identified as illustrative; publish client testimonials, case studies, or measured outcomes only when verified and approved.
 
 ## Content and design maintenance
 

@@ -5,7 +5,7 @@ import { useState } from "react";
 
 export default function VideoModal({ project, onClose }) {
   const [videoUnavailable, setVideoUnavailable] = useState(false);
-  const videoType = project?.video.toLowerCase().endsWith(".webm") ? "video/webm" : "video/mp4";
+  const videoType = project?.video?.toLowerCase().endsWith(".webm") ? "video/webm" : "video/mp4";
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -23,9 +23,11 @@ export default function VideoModal({ project, onClose }) {
 
   return createPortal(
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <section className="video-modal" role="dialog" aria-modal="true" aria-labelledby="video-title">
-        <div className={`modal-player ${project.color}`}>
-          {!project.videoAvailable || videoUnavailable ? (
+      <section className={`video-modal${project.demoUrl ? " live-demo-modal" : ""}`} role="dialog" aria-modal="true" aria-labelledby="video-title">
+        <div className={`modal-player${project.demoUrl ? " live-demo-player" : ` ${project.color}`}`}>
+          {project.demoUrl ? (
+            <iframe className="live-demo-frame" src={project.demoUrl} title={`${project.title} interactive live demo`} allow="fullscreen" loading="eager" />
+          ) : !project.videoAvailable || videoUnavailable ? (
             <div className="video-unavailable">
               <CirclePlay size={35} />
               <strong>Walkthrough coming soon</strong>
@@ -37,22 +39,22 @@ export default function VideoModal({ project, onClose }) {
               Your browser does not support HTML video.
             </video>
           )}
-          <button className="modal-close" onClick={onClose} aria-label="Close video">
+          <button className="modal-close" onClick={onClose} aria-label={project.demoUrl ? "Close live demo" : "Close video"}>
             <X size={20} />
           </button>
         </div>
         <div className="modal-copy">
-          <span className="eyebrow">Portfolio concept · {project.type}</span>
+          <span className="eyebrow">{project.demoUrl ? "Live project demo" : "Portfolio concept"} · {project.type}</span>
           <h3 id="video-title">{project.title}</h3>
           <p>{project.description}</p>
-          <div className="project-case-details">
+          {!project.demoUrl && <div className="project-case-details">
             <div><span>INDUSTRY</span><strong>{project.industry}</strong></div>
             <div><span>TECHNOLOGY</span><strong>{project.tags.join(" · ")}</strong></div>
             <div><span>BUSINESS CHALLENGE</span><p>{project.challenge}</p></div>
             <div><span>SOLUTION CONCEPT</span><p>{project.solution}</p></div>
             <div><span>INTENDED IMPACT</span><p>{project.impact}</p></div>
-          </div>
-          <span className="video-hint">Illustrative product concept · Not a client case study</span>
+          </div>}
+          <span className="video-hint">{project.demoUrl ? "Interactive demo · Uses illustrative sample content" : "Illustrative product concept · Not a client case study"}</span>
         </div>
       </section>
     </div>,

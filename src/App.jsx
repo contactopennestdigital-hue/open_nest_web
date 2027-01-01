@@ -42,8 +42,8 @@ const navLinks = [
   { label: "Our work", href: "#work" },
   { label: "About", href: "#about" },
 ];
-const filters = ["All", "AI Solutions", "Web Applications", "Mobile Applications", "ERP Platforms", "Business Intelligence", "Automation Systems"];
-const contactEmail = import.meta.env.VITE_CONTACT_EMAIL || "contact.opennestdigital@gmail.com";
+const filters = ["All", ...new Set(projects.map((project) => project.type))];
+const contactEmail = import.meta.env.VITE_CONTACT_EMAIL || "contact@opennestdigitalsolutions.com";
 const technologyIcons = {
   React: Atom,
   Flutter: Smartphone,
@@ -153,7 +153,7 @@ function App() {
                   </span>
                 ))}
               </span>
-              <h1>Software, AI, and Digital Systems <span>Engineered for Growth.</span></h1>
+              <h1>Custom Software, AI &amp; Business Solutions <span>Engineered for Growth.</span></h1>
               <p className="hero-subtitle">Open Nest Digital Solutions helps startups, SMEs, and enterprises build software platforms, AI-powered systems, employee management software, billing solutions, ERP platforms, analytics dashboards, and scalable digital products.</p>
               <div className="hero-actions">
                 <a className="button button-primary" href="#contact">Schedule a consultation <ArrowRight size={17} /></a>
@@ -233,20 +233,20 @@ function App() {
         <section className="section portfolio-section" id="work">
           <div className="container">
             <div className="portfolio-heading">
-              <SectionHeading eyebrow="PORTFOLIO" title={<>Complex work.<br /><span className="heading-accent">Made tangible.</span></>} description="Explore product concepts and walkthroughs across AI, web and mobile applications, ERP, analytics, and automation." />
+              <SectionHeading eyebrow="OUR WORK" title={<>Digital experiences.<br /><span className="heading-accent">Made real.</span></>} description="Explore live demos for healthcare, fitness, hospitality, food ordering, fashion retail, and beauty & wellness." />
               <a className="text-button portfolio-cta" href="#contact">Have a project in mind? <ArrowRight size={16} /></a>
             </div>
-            <div className="portfolio-toolbar"><div className="filter-list" role="group" aria-label="Filter portfolio by category">{filters.map((filter) => <button key={filter} onClick={() => setActiveFilter(filter)} className={activeFilter === filter ? "active" : ""} aria-pressed={activeFilter === filter}>{filter}</button>)}</div><span>{visibleProjects.length} PROJECT CONCEPTS</span></div>
+            <div className="portfolio-toolbar"><div className="filter-list" role="group" aria-label="Filter portfolio by category">{filters.map((filter) => <button key={filter} onClick={() => setActiveFilter(filter)} className={activeFilter === filter ? "active" : ""} aria-pressed={activeFilter === filter}>{filter}</button>)}</div><span>{visibleProjects.length} PROJECT DEMOS</span></div>
             <motion.div className="project-grid" layout>
               <AnimatePresence mode="popLayout">
                 {visibleProjects.map((project, index) => {
                   return (
                     <motion.article className="project-card" key={project.title} layout initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.25, delay: index * 0.025 }}>
-                      <button className={`project-visual ${project.color}`} onClick={() => setSelectedProject(project)} aria-label={`Play ${project.title} walkthrough`}>
-                        <div className="project-mockup"><div className="mockup-sidebar"><span /><i /><i /><i /><i /></div><div className="mockup-content"><div className="mockup-header"><span /><i /></div><div className="mockup-kpis"><i /><i /><i /></div><div className="mockup-charts"><span /><span /></div><div className="mockup-table"><i /><i /><i /></div></div></div>
-                        <span className="project-play"><Play size={17} fill="currentColor" /></span><span className="concept-badge"><span /> CONCEPT DEMO</span>
+                      <button className={`project-visual ${project.color}${project.demoUrl ? " project-visual-live" : ""}`} onClick={() => setSelectedProject(project)} aria-label={`Open ${project.title} ${project.demoUrl ? "live demo" : "video walkthrough"}`}>
+                        {project.previewImage ? <img className="project-preview-image" src={project.previewImage} alt="" loading="lazy" decoding="async" /> : <div className="project-mockup"><div className="mockup-sidebar"><span /><i /><i /><i /><i /></div><div className="mockup-content"><div className="mockup-header"><span /><i /></div><div className="mockup-kpis"><i /><i /><i /></div><div className="mockup-charts"><span /><span /></div><div className="mockup-table"><i /><i /><i /></div></div></div>}
+                        <span className="project-play"><Play size={17} fill="currentColor" /></span><span className="concept-badge"><span />{project.demoUrl ? " LIVE SITE DEMO" : " CONCEPT DEMO"}</span>
                       </button>
-                      <div className="project-copy"><div className="project-tags"><span>{project.industry}</span>{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><h3>{project.title}</h3><p>{project.description}</p><button className="project-open" onClick={() => setSelectedProject(project)} aria-label={`View ${project.title} video details`}><MoveUpRight size={17} /></button></div>
+                      <div className="project-copy"><div className="project-tags"><span>{project.industry}</span>{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><h3>{project.title}</h3><p>{project.description}</p><button className="project-open" onClick={() => setSelectedProject(project)} aria-label={`View ${project.title} ${project.demoUrl ? "live demo" : "video details"}`}><MoveUpRight size={17} /></button></div>
                     </motion.article>
                   );
                 })}
@@ -254,7 +254,7 @@ function App() {
             </motion.div>
             <div className="portfolio-note">
               <span className="portfolio-note-icon" aria-hidden="true"><Sparkles size={20} /></span>
-              <p><strong>Illustrative project concepts</strong> These are product demos, not client case studies. We don’t publish unverified outcomes—let’s talk about the results your business needs.</p>
+              <p><strong>Interactive project demos</strong> These sample experiences use illustrative data; orders, bookings, and payments are not connected to live services.</p>
             </div>
           </div>
         </section>

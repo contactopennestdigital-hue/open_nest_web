@@ -2,14 +2,16 @@ import { useEffect, useState } from "react";
 import { ANALYTICS_CONSENT_KEY } from "../analytics.js";
 
 export default function Analytics() {
-  const [consent, setConsent] = useState(() => {
-    try {
-      return window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
-    } catch {
-      return null;
-    }
-  });
+  const [consent, setConsent] = useState(null);
   const [consentError, setConsentError] = useState("");
+
+  useEffect(() => {
+    try {
+      setConsent(window.localStorage.getItem(ANALYTICS_CONSENT_KEY));
+    } catch (error) {
+      console.error("Could not read analytics consent:", error);
+    }
+  }, []);
 
   useEffect(() => {
     const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
