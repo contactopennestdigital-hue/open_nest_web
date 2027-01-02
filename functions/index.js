@@ -81,13 +81,16 @@ export const getGa4DashboardReport = onCall(
         "bounceRate",
         "averageSessionDuration",
         "keyEvents",
-        "sessionKeyEventRate",
       ];
-      const summaryRows = await runReport(propertyId, selectedDateRange, summaryMetrics);
+      const [summaryRows, keyEventRateRows] = await Promise.all([
+        runReport(propertyId, selectedDateRange, summaryMetrics),
+        runReport(propertyId, selectedDateRange, ["sessionKeyEventRate"]),
+      ]);
       const summaryRow = summaryRows[0];
       const summary = Object.fromEntries(
         summaryMetrics.map((metric, index) => [metric, metricValue(summaryRow, index)]),
       );
+      summary.sessionKeyEventRate = metricValue(keyEventRateRows[0], 0);
 
       const activeUserWindows = [
         ["today", dateRanges.today],
